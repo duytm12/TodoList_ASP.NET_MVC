@@ -1,0 +1,50 @@
+@model TodoListViewModel
+
+@{
+    ViewData["Title"] = "Deleted Items";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Deleted Todo Items</h1>
+</div>
+
+<section class="mt-4">
+    @if (Model?.Items == null || !Model.Items.Any())
+    {
+        <div class="alert alert-info" role="alert">
+            No deleted items available.
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Due Date</th>
+                    <th scope="col">Completed</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td>@item.Name</td>
+                        <td>@(item.DueDate?.ToString("MMM/dd/yyyy hh:mm tt") ?? "No due date")</td>
+                        <td>
+                            <span class="badge @(item.IsCompleted ? "bg-success" : "bg-secondary")">
+                                @(item.IsCompleted ? "Yes" : "No")
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+<div class="text-center">
+    <a class="btn btn-primary mt-3" asp-controller="Home" asp-action="Index">Back to Todo List</a>
+</div>

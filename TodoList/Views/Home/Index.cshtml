@@ -1,0 +1,94 @@
+@model TodoListViewModel
+
+@{
+    ViewData["Title"] ="Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">To do List</h1>
+    
+</div>
+
+<div class="mb-3 d-flex justify-content-end">
+    <form asp-action="Index" method="get" class="d-inline-flex align-items-center" id="toggleForm">
+        <input type="hidden" name="showDeleted" id="showDeletedHidden" value="@(Model?.ShowDeleted ?? false ? "true" : "false")" />
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="showDeleted" 
+                   @(Model?.ShowDeleted ?? false ? "checked" : "") 
+                   onchange="document.getElementById('showDeletedHidden').value = this.checked ? 'true' : 'false'; document.getElementById('toggleForm').submit();">
+            <label class="form-check-label" for="showDeleted">
+                Show Deleted
+            </label>
+        </div>
+    </form>
+</div>
+
+<section class="mt-4">
+    @if (Model?.Items == null || !Model.Items.Any())
+    {
+        <div class="alert alert-info" role="alert">
+            No todo items available. Add a new item to the To-do List.
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Due Date</th>
+                    <th scope="col">Completed</th>
+                    @if (!(Model?.ShowDeleted ?? false))
+                    {
+                        <th scope="col">Actions</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model?.Items ?? Enumerable.Empty<Item>())
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td>@item.Name</td>
+                        <td>@(item.DueDate?.ToString("MMM/dd/yyyy hh:mm tt") ?? "No due date")</td>
+                        <td>
+                            <span class="badge @(item.IsCompleted ? "bg-success" : "bg-secondary")">
+                                @(item.IsCompleted ? "Yes" : "No")
+                            </span>
+                        </td>
+                        @if (!(Model?.ShowDeleted ?? false))
+                        {
+                            <td>
+                                @if (!item.IsCompleted)
+                                {
+                                    <form asp-action="MarkCompleted" asp-route-id="@item.Id" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-success btn-sm">Mark Complete</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="MarkIncomplete" asp-route-id="@item.Id" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-warning btn-sm">Mark Incomplete</button>
+                                    </form>
+                                }
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline;">
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@if (Model != null && !Model.ShowDeleted)
+{
+    <div class="text-center">
+        <a class="btn btn-primary mt-3" asp-controller="Home" asp-action="Add">Add New Item</a>
+    </div>
+}
+
+

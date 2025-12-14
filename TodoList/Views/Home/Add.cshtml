@@ -1,0 +1,28 @@
+@model Item
+
+@{
+    ViewData["Title"] = "Add Todo Item";
+}
+
+<h1 class="display-4">Add Todo Item</h1>
+
+<form asp-action="Add">
+    <div class="form-group mb-3">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+    <div class="form-group mb-3">
+        <label for="DueDate">Due Date <span class="text-danger">*</span></label>
+        <input type="date" id="DueDate" name="DueDate" class="form-control" required />
+    </div>
+    <div class="form-group mb-3">
+        <label for="DueTime">Due Time (Optional - defaults to 12:00 AM)</label>
+        <input type="time" id="DueTime" name="DueTime" class="form-control" />
+    </div>
+    <div class="form-group mb-3">
+        <label asp-for="IsCompleted">Is Completed</label>
+        <input asp-for="IsCompleted" type="checkbox" />
+    </div>
+    <button type="submit" class="btn btn-primary">Add</button>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
